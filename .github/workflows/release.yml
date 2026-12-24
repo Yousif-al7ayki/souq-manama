@@ -9,8 +9,8 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: Expand-Archive souq-game.zip . -Force
@@ -23,5 +23,6 @@ jobs:
           V="v$(node -p "require('./package.json').version")"
           if [ "$(gh release view "$V" --json isDraft --jq .isDraft 2>/dev/null)" = "false" ]; then exit 0; fi
           npm ci
-          npx electron-builder --config electron-builder.js --win --x64 --publish always
+          mv -f electron-builder.js build.config.js
+          npx electron-builder --config build.config.js --win --x64 --publish always 2>&1 | tee build.log || { echo "::error::$(tail -12 build.log | tr '\n' ' ')"; exit 1; }
           gh release edit "$V" --draft=false --latest
