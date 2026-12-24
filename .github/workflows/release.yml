@@ -1,0 +1,27 @@
+name: release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: Expand-Archive souq-game.zip . -Force
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          if [ "$(gh release view "$V" --json isDraft --jq .isDraft 2>/dev/null)" = "false" ]; then exit 0; fi
+          npm ci
+          npx electron-builder --config electron-builder.js --win --x64 --publish always
+          gh release edit "$V" --draft=false --latest
