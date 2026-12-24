@@ -1,0 +1,17 @@
+{
+  "name": "souq-manama",
+  "productName": "Souq Manama",
+  "version": "1.0.0",
+  "description": "تاجر سوق المنامة",
+  "author": "يوسف الحايكي",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
